@@ -182,17 +182,7 @@ def sync_with_github():
         print("💡 Run: gh auth login and then try again")
         return False
 
-    username = "M-Ahsan-Takmeel"
-    if "Logged in as" in stdout:
-        username = stdout.split("Logged in as")[1].split()[0]
-    elif "github.com" in stdout:
-        stdout_lines = stdout[stdout.index('github.com'):].split('\n')
-        for line in stdout_lines:
-            if 'Logged in' in line:
-                username = line.split(' as ')[1].split()[0]
-                break
-
-    print(f"✅ GitHub CLI authenticated: {username}")
+    print(f"✅ GitHub CLI authenticated (account: {GITHUB_USER})")
 
     # Determine the current branch (your repo uses master, not main)
     branch, _, rc = run_command("git rev-parse --abbrev-ref HEAD", cwd=REPO_DIR)
@@ -263,6 +253,15 @@ def check_and_commit_streak():
     if is_today_committed():
         streak = get_current_streak()
         print(f"✅ Already committed today. Current streak: Day {streak}")
+        # Self-heal: if a previous push failed, the branch may be ahead of
+        # the remote. Try to sync anyway so no commit is left stranded.
+        ahead, _, rc = run_command(
+            "git rev-list --count origin/$(git rev-parse --abbrev-ref HEAD)..HEAD 2>/dev/null || echo 0",
+            cwd=REPO_DIR, check=False
+        )
+        if rc == 0 and ahead and ahead.strip() not in ("0", ""):
+            print(f"📤 {ahead.strip()} local commit(s) not yet on GitHub. Pushing...")
+            sync_with_github()
         print("⏹️ Agent exiting now...")
         return True
 
@@ -280,7 +279,7 @@ def check_and_commit_streak():
 
     if not sync_with_github():
         print("⚠️ Sync failed, but local commit is complete!")
-        print("💡 You may need to push manually: git push origin main")
+        print("💡 The agent will retry the push next time it runs.")
 
     print(f"🎉 Streak updated to Day {current_streak}!")
     print("=" * 50)
