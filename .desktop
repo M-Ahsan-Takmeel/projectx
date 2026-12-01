@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ProjectX Streak Agent
+Comment=Automatically maintains daily GitHub streak when opening laptop
+Exec=python3 /home/dell-chromebook/projects/My github analysis/projectx/streak_agent.py
+Icon=
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-enabled=true

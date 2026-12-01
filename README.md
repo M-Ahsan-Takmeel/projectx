@@ -1,9 +1,11 @@
 # ProjectX - Streak Tracker
 
 Started: 2026-12-01
-Current streak: Day 0
+Current streak: Day 1
 
 This repository maintains your daily streak through automatic commits made when you open your laptop.
+
+- Day 1 streak! ✨
 
 ## How It Works
 

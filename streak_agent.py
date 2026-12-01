@@ -99,15 +99,21 @@ def get_current_streak():
     return 1
 
 def is_today_committed():
-    """Check if today has already been committed"""
+    """Check if today has already been committed.
+
+    Tracker format: <date>|<day label>|<true|false>
+    Today only counts as committed when the date matches AND the flag is true.
+    Older two-field files fall back to date-only matching.
+    """
     try:
         with open(TRACKER_FILE, 'r') as f:
             content = f.read().strip()
-            parts = content.split('|')
-            if len(parts) >= 2:
-                last_date = parts[0]
-                return last_date == datetime.now().strftime('%Y-%m-%d')
-        return False
+        parts = content.split('|')
+        if not parts or parts[0] != datetime.now().strftime('%Y-%m-%d'):
+            return False
+        if len(parts) >= 3:
+            return parts[2].strip().lower() == 'true'
+        return True  # legacy file: matching date means committed
     except FileNotFoundError:
         return False
 
@@ -188,25 +194,40 @@ def sync_with_github():
 
     print(f"✅ GitHub CLI authenticated: {username}")
 
+    # Determine the current branch (your repo uses master, not main)
+    branch, _, rc = run_command("git rev-parse --abbrev-ref HEAD", cwd=REPO_DIR)
+    if rc != 0 or not branch:
+        branch = "master"
+
+    # `git push` uses the credential helper configured by `gh auth setup-git`,
+    # so no token ever needs to appear in code or in a URL.
     stdout, stderr, returncode = run_command(
-        f"gh repo sync {GITHUB_USER}/{GITHUB_REPO} --remote origin --branch main",
-        cwd=REPO_DIR
+        f"git push origin {branch}",
+        cwd=REPO_DIR,
+        check=False
     )
 
     if returncode == 0:
-        print("✅ Successfully synced to GitHub!")
+        print(f"✅ Successfully pushed to GitHub (branch: {branch})!")
         return True
-    else:
-        print("   Trying alternative sync method...")
-        stdout, stderr, returncode = run_command("git push origin main", cwd=REPO_DIR)
 
-        if returncode == 0:
-            print("✅ Successfully pushed to GitHub!")
-            return True
-        else:
-            print("❌ Failed to push to GitHub")
-            print(f"💡 Run 'git push origin main' manually after authentication")
-            return False
+    # Some setups need the gh credential helper wired into git first.
+    print("   Wiring git to GitHub CLI credentials and retrying...")
+    run_command("gh auth setup-git", cwd=REPO_DIR, check=False)
+    stdout, stderr, returncode = run_command(
+        f"git push origin {branch}",
+        cwd=REPO_DIR,
+        check=False
+    )
+    if returncode == 0:
+        print(f"✅ Successfully pushed to GitHub (branch: {branch})!")
+        return True
+
+    print("❌ Failed to push to GitHub")
+    if stderr:
+        print(f"   {stderr}")
+    print(f"💡 Run 'git push origin {branch}' manually after authentication")
+    return False
 
 def check_and_commit_streak():
     """Main function to check and maintain streak"""
