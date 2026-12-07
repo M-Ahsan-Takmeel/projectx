@@ -255,7 +255,7 @@ def check_and_commit_streak():
         print("✅ Git initialized and initial commit made")
 
     if is_today_committed():
-        streak = get_current_streak()
+        streak = get_current_streak() - 1
         print(f"✅ Already committed today. Current streak: Day {streak}")
         # Self-heal: if a previous push failed, the branch may be ahead of
         # the remote. Try to sync anyway so no commit is left stranded.
