@@ -5,6 +5,7 @@ Automatically maintains GitHub streak when you open your laptop using GitHub CLI
 """
 
 import os
+import re
 import time
 import subprocess
 import json
@@ -83,20 +84,23 @@ def verify_repository_cloned():
     return True
 
 def get_current_streak():
-    """Read the current streak from README"""
-    with open(README_FILE, 'r') as f:
-        content = f.read()
-        for line in content.split('\n'):
-            if 'Day' in line and 'streak' in line.lower():
-                parts = line.split()
-                for part in parts:
-                    if 'Day' in part:
-                        try:
-                            streak_num = int(part.replace('Day', '')) + 1
-                            return streak_num
-                        except ValueError:
-                            pass
-    return 1
+    """Return the NEXT streak day number.
+
+    Reads the "Current streak: Day N" line from the README and returns N + 1.
+    Falls back to the highest "Day N" found, else 1.
+    """
+    try:
+        with open(README_FILE, 'r') as f:
+            content = f.read()
+    except FileNotFoundError:
+        return 1
+
+    match = re.search(r'Current streak:\s*Day\s*(\d+)', content)
+    if match:
+        return int(match.group(1)) + 1
+
+    days = [int(d) for d in re.findall(r'Day\s+(\d+)', content)]
+    return (max(days) + 1) if days else 1
 
 def is_today_committed():
     """Check if today has already been committed.
