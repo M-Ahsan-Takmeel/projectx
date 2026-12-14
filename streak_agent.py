@@ -12,14 +12,16 @@ import json
 from datetime import datetime
 
 # Configuration
-REPO_DIR = "/home/dell-chromebook/projects/My github analysis/projectx"
+# Resolve paths from this script's own location so the repo can be moved
+# without breaking the agent.
+REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 GITHUB_USER = "M-Ahsan-Takmeel"  # Your GitHub username
 GITHUB_REPO = "projectx"  # Your GitHub repository name
 GITHUB_EMAIL = "ahsantakmeel516@gmail.com"  # Your GitHub email from git config
 
 # Streak tracking file
-TRACKER_FILE = "/home/dell-chromebook/projects/My github analysis/projectx/streak_tracker.txt"
-README_FILE = "/home/dell-chromebook/projects/My github analysis/projectx/README.md"
+TRACKER_FILE = os.path.join(REPO_DIR, "streak_tracker.txt")
+README_FILE = os.path.join(REPO_DIR, "README.md")
 
 def run_command(command, check=True, cwd=None):
     """Run a shell command and return output"""
