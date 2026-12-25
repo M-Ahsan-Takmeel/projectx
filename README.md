@@ -1,7 +1,7 @@
 # ProjectX - Streak Tracker
 
 Started: 2026-12-01
-Current streak: Day 19
+Current streak: Day 20
 
 This repository maintains your daily streak through automatic commits made when you open your laptop.
 
@@ -42,6 +42,8 @@ This repository maintains your daily streak through automatic commits made when 
 - Day 18 streak! 
 
 - Day 19 streak! 
+
+- Day 20 streak! 
 
 ## How It Works
 
